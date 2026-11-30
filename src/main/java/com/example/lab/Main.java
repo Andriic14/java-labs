@@ -20,6 +20,7 @@ public class Main {
      * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
+        demonstrateStaticCounter();
         List<Book> books = new ArrayList<>();
         try (Scanner scanner = new Scanner(System.in)) {
             boolean running = true;
@@ -50,6 +51,30 @@ public class Main {
         System.out.println(MENU_CREATE + ". Створити нову книгу");
         System.out.println(MENU_PRINT + ". Вивести всі книги");
         System.out.println(MENU_EXIT + ". Завершити роботу");
+    }
+
+    /** Демонструє роботу статичного лічильника книг. */
+    private static void demonstrateStaticCounter() {
+        System.out.println("--- Демонстрація статичного лічильника ---");
+        System.out.println("Створено книг на початку: " + Book.getCount());
+
+        Book first = new Book("Kobzar", "Taras Shevchenko", 1840, 240, 150.0, "9786171234567", Genre.POETRY);
+        Book second = new Book("Clean Code", "Robert Martin", 2008, 464, 899.0, "9780132350884", Genre.SCIENCE);
+
+        System.out.println("Після створення двох книг: " + Book.getCount());
+        System.out.println("Друга книга: " + second);
+
+        Book copy = new Book(first);
+        System.out.println("Після копіювання першої книги: " + Book.getCount());
+        System.out.println("Копія дорівнює оригіналу: " + first.equals(copy));
+
+        try {
+            new Book("", "Author", 2000, 100, 10.0, "9786171234567", Genre.NOVEL);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Некоректну книгу не створено: " + e.getMessage());
+        }
+        System.out.println("Після невдалої спроби: " + Book.getCount());
+        System.out.println("------------------------------------------");
     }
 
     /**

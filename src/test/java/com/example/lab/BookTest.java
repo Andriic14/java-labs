@@ -133,4 +133,29 @@ public class BookTest  {
             new Book((Book) null);
         });
     }
+
+        // ---------- Статичний лічильник ----------
+
+    @Test
+    void shouldIncreaseCounterWhenBookIsCreated() {
+        int before = Book.getCount();
+        new Book("Title", "Author", 2000, 100, 10.0, "9786171234567", Genre.NOVEL);
+        assertEquals(before + 1, Book.getCount());
+    }
+
+    @Test
+    void shouldIncreaseCounterWhenBookIsCopied() {
+        int before = Book.getCount();
+        new Book(book);
+        assertEquals(before + 1, Book.getCount());
+    }
+
+    @Test
+    void shouldNotIncreaseCounterWhenConstructorThrowsException() {
+        int before = Book.getCount();
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Book("", "Author", 2000, 100, 10.0, "9786171234567", Genre.NOVEL);
+        });
+        assertEquals(before, Book.getCount());
+    }
 }

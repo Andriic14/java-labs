@@ -13,6 +13,8 @@ public class Book {
     public static final int MIN_PAGES = 1;
     /** Максимальна кількість сторінок. */
     public static final int MAX_PAGES = 10000;
+    /** Кількість створених об'єктів Book (спільна для всього класу). */
+    private static int count = 0;
 
     private String title;
     private String author;
@@ -42,6 +44,7 @@ public class Book {
         this.price = validatePrice(price);
         this.isbn = validateIsbn(isbn);
         this.genre = validateGenre(genre);
+        count++;
     }
 
     /**
@@ -63,6 +66,17 @@ public class Book {
         this.price = other.price;
         this.isbn = other.isbn;
         this.genre = other.genre;
+        count++;
+    }
+
+    /**
+     * Повертає кількість об'єктів Book, створених за час роботи програми
+     * (враховуються і копії, створені конструктором копіювання).
+     *
+     * @return кількість створених книг
+     */
+    public static int getCount() {
+        return count;
     }
 
     /** @return назва книги */
