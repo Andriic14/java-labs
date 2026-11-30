@@ -1,6 +1,7 @@
 package com.example.lab;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -108,5 +109,28 @@ public class BookTest  {
         book.setTitle("  Clean Code  ");
         assertEquals("9780132350884", book.getIsbn());
         assertEquals("Clean Code", book.getTitle());
+    }
+
+        // ---------- Конструктор копіювання ----------
+
+    @Test
+    void shouldCreateEqualButSeparateObjectWhenCopying() {
+        Book copy = new Book(book);
+        assertEquals(book, copy);
+        assertNotSame(book, copy);
+    }
+
+    @Test
+    void shouldNotChangeOriginalWhenCopyIsModified() {
+        Book copy = new Book(book);
+        copy.setPrice(500.0);
+        assertEquals(150.0, book.getPrice(), 0.0001);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCopyingNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Book((Book) null);
+        });
     }
 }

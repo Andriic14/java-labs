@@ -44,6 +44,27 @@ public class Book {
         this.genre = validateGenre(genre);
     }
 
+    /**
+     * Конструктор копіювання: створює нову книгу з такими самими значеннями полів.
+     * Усі поля є незмінними типами (String, числа, enum), тому поверхневого
+     * копіювання достатньо: зміна копії не впливає на оригінал.
+     *
+     * @param other книга, яку копіюють
+     * @throws IllegalArgumentException якщо other дорівнює null
+     */
+    public Book(Book other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Книга для копіювання не може бути null");
+        }
+        this.title = other.title;
+        this.author = other.author;
+        this.year = other.year;
+        this.pages = other.pages;
+        this.price = other.price;
+        this.isbn = other.isbn;
+        this.genre = other.genre;
+    }
+
     /** @return назва книги */
     public String getTitle() {
         return title;
