@@ -1,4 +1,4 @@
-package com.example.lab4;
+package com.example.lab;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -103,8 +103,29 @@ public class Main {
         double price = readValue(scanner, "Ціна (не менше 0): ",
             line -> Book.validatePrice(Double.parseDouble(line.trim().replace(',', '.'))));
         String isbn = readValue(scanner, "ISBN (10 або 13 цифр): ", Book::validateIsbn);
-        String genre = readValue(scanner, "Жанр: ", Book::validateGenre);
+        Genre genre = readGenre(scanner);
         return new Book(title, author, year, pages, price, isbn, genre);
+    }
+
+    /**
+     * Показує список жанрів і зчитує вибір користувача за номером.
+     *
+     * @param scanner Scanner, прив'язаний до System.in
+     * @return обраний жанр
+     */
+    private static Genre readGenre(Scanner scanner) {
+        Genre[] genres = Genre.values();
+        System.out.println("Жанри:");
+        for(int i = 0; i < genres.length; i++){
+            System.out.println((i + 1) + ". " + genres[i].getDisplayName());
+        }
+        return readValue(scanner, "Оберіть жанр (1-" + genres.length + "): ", line -> {
+            int number = Integer.parseInt(line.trim());
+            if (number < 1 || number > genres.length) {
+                throw new IllegalArgumentException("Оберіть номер від 1 до " + genres.length);
+            }
+            return genres[number - 1];
+        });
     }
 
     /**

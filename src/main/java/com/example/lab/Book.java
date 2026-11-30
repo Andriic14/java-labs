@@ -1,4 +1,4 @@
-package com.example.lab4;
+package com.example.lab;
 import java.util.Objects;
 /**
  * Книга: назва, автор, рік видання, кількість сторінок, ціна, ISBN і жанр.
@@ -20,7 +20,7 @@ public class Book {
     private int pages;
     private double price;
     private String isbn;
-    private String genre;
+    private Genre genre;
 
     /**
      * Створює книгу із заданими параметрами.
@@ -34,7 +34,7 @@ public class Book {
      * @param genre жанр
      * @throws IllegalArgumentException якщо хоча б один параметр некоректний
      */
-    public Book(String title, String author, int year, int pages, double price, String isbn, String genre){
+    public Book(String title, String author, int year, int pages, double price, String isbn, Genre genre){
         this.title = validateTitle(title);
         this.author = validateAuthor(author);
         this.year = validateYear(year);
@@ -124,15 +124,15 @@ public class Book {
     }
 
     /** @return жанр книги */
-    public String getGenre() {
+    public Genre getGenre() {
         return genre;
     }
 
     /** 
      * @param genre новий жанр
-     * @throws IllegalArgumentException якщо жанр null або порожній
+     * @throws IllegalArgumentException якщо жанр null
      */
-    public void setGenre(String genre) {
+    public void setGenre(Genre genre) {
         this.genre = validateGenre(genre);
     }
 
@@ -177,11 +177,14 @@ public class Book {
      * Перевіряє жанр.
      * 
      * @param genre жанр
-     * @return коректний жанр без пробілів по краях
-     * @throws IllegalArgumentException якщо жанр null або порожній
+     * @return той самий жанр, якщо він коректний
+     * @throws IllegalArgumentException якщо жанр null
      */
-    public static String validateGenre(String genre) {
-        return validateText(genre, "Жанр");
+    public static Genre validateGenre(Genre genre) {
+        if (genre == null) {
+            throw new IllegalArgumentException("Жанр не може бути null");
+        }
+        return genre;
     }
 
     /** 
