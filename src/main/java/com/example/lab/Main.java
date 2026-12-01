@@ -1,4 +1,5 @@
 package com.example.lab;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -12,16 +13,21 @@ public class Main {
 
     private static final int MENU_CREATE = 1;
     private static final int MENU_PRINT = 2;
-    private static final int MENU_EXIT = 3;
+    private static final int MENU_COPY = 3;
+    private static final int MENU_FIND_BY_GENRE = 4;
+    private static final int MENU_STATISTICS = 5;
+    private static final int MENU_EXIT = 6;
     
     /**
-     * Точка входу програми. Показує меню, доки користувач не обере "Завершити".
+     * Точка входу програми. Показує шапку, демонструє статичний лічильник
+     * і запускає меню, доки користувач не обере "Завершити".
      *
      * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
+        printHeader();
         demonstrateStaticCounter();
-        List<Book> books = new ArrayList<>();
+        Library library = new Library("Міська бібліотека");
         try (Scanner scanner = new Scanner(System.in)) {
             boolean running = true;
             while (running) {
@@ -29,10 +35,13 @@ public class Main {
                 int choice = readValue(scanner, "Ваш вибір: ", Main::parseMenuChoice);
                 switch (choice) {
                     case MENU_CREATE -> {
-                        books.add(readBook(scanner));
+                        library.addBook(readBook(scanner));
                         System.out.println("Книгу додано.");
                     }
-                    case MENU_PRINT -> printBooks(books);
+                    case MENU_PRINT -> printBooks(library.getBooks());
+                    case MENU_COPY -> copyBook(scanner, library);
+                    case MENU_FIND_BY_GENRE -> findByGenre(scanner, library);
+                    case MENU_STATISTICS -> printStatistics(library);
                     case MENU_EXIT -> running = false;
                 }
             }
@@ -44,12 +53,29 @@ public class Main {
         }
     }
 
+    /** Виводить інформаційну шапку програми. */
+    private static void printHeader() {
+        System.out.println("==================================================");
+        System.out.println(" Сумський державний університет");
+        System.out.println(" Кафедра комп'ютерних наук");
+        System.out.println(" Практична робота №6");
+        System.out.println(" Дисципліна: Об'єктно-орієнтоване програмування на мові Java");
+        System.out.println(" Тема: Класи, статичні члени, агрегація, перерахування (enum)");
+        System.out.println(" Виконав: Гуменюк А. Е., група ІН-41/2");
+        System.out.println(" Предметна область: Книга");
+        System.out.println("==================================================");
+        System.out.println();
+    }
+
     /** Виводить пункти меню. */
     private static void printMenu() {
         System.out.println();
         System.out.println("=== Меню ===");
         System.out.println(MENU_CREATE + ". Створити нову книгу");
         System.out.println(MENU_PRINT + ". Вивести всі книги");
+        System.out.println(MENU_COPY + ". Скопіювати книгу");
+        System.out.println(MENU_FIND_BY_GENRE + ". Знайти книги за жанром");
+        System.out.println(MENU_STATISTICS + ". Статистика");
         System.out.println(MENU_EXIT + ". Завершити роботу");
     }
 
@@ -107,6 +133,60 @@ public class Main {
         for (int i = 0; i < books.size(); i++) {
             System.out.println((i + 1) + ". " + books.get(i));
         }
+    }
+
+    /**
+     * Створює копію обраної книги (конструктор копіювання) і додає її до бібліотеки.
+     *
+     * @param scanner Scanner, прив'язаний до System.in
+     * @param library бібліотека
+     */
+    private static void copyBook(Scanner scanner, Library library) {
+        if (library.size() == 0) {
+            System.out.println("Бібліотека порожня, копіювати нічого.");
+            return;
+        }
+        printBooks(library.getBooks());
+        int number = readValue(scanner, "Номер книги для копіювання (1-" + library.size() + "): ", 
+            line -> {
+                int value = Integer.parseInt(line.trim());
+                if (value < 1 || value > library.size()) {
+                    throw new IllegalArgumentException("Оберіть номер від 1 до " + library.size());
+                }
+                return value;
+            });
+        Book copy = new Book(library.getBook(number - 1));
+        library.addBook(copy);
+        System.out.println("Копію додано: " + copy);
+    }
+
+    /**
+     * Зчитує жанр і виводить усі книги бібліотеки цього жанру.
+     *
+     * @param scanner Scanner, прив'язаний до System.in
+     * @param library бібліотека
+     */
+    private static void findByGenre(Scanner scanner, Library library) {
+        Genre genre = readGenre(scanner);
+        List<Book> found = library.findByGenre(genre);
+        if (found.isEmpty()) {
+            System.out.println("Книг жанру \"" + genre + "\" не знайдено.");
+            return;
+        }
+        System.out.println("Знайдено книг: " + found.size());
+        printBooks(found);
+    }
+
+    /**
+     * Виводить статистику: дані бібліотеки та значення статичного лічильника.
+     *
+     * @param library бібліотека
+     */
+    private static void printStatistics(Library library) {
+        System.out.println("Бібліотека: " + library);
+        System.out.println("Книг у бібліотеці: " + library.size());
+        System.out.printf("Загальна вартість книг: %.2f%n", library.getTotalPrice());
+        System.out.println("Усього створено об'єктів Book: " + Book.getCount());
     }
 
     /**
