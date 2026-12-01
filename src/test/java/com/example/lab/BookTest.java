@@ -1,9 +1,11 @@
-package com.example.lab4;
+package com.example.lab;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Автотести для перевірки валідації та винятків у класі {@link Book}.
@@ -15,7 +17,7 @@ public class BookTest  {
     @BeforeEach
     void setUp() {
         book = new Book("Kobzar", "Taras Shevchenko", 1840, 240, 150.0,
-                "9786171234567", "Poetry");
+                "9786171234567", Genre.POETRY);
     }
     // ---------- Конструктор ----------
     @Test
@@ -23,6 +25,7 @@ public class BookTest  {
         assertEquals("Kobzar", book.getTitle());
         assertEquals(1840, book.getYear());
         assertEquals("9786171234567", book.getIsbn());
+        assertEquals(Genre.POETRY, book.getGenre());
     }
 
     @Test
@@ -35,28 +38,28 @@ public class BookTest  {
     @Test
     void shouldThrowExceptionWhenTitleIsEmptyInConstructor() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Book("   ", "Author", 2000, 100, 10.0, "9786171234567", "Poetry");
+            new Book("   ", "Author", 2000, 100, 10.0, "9786171234567", Genre.POETRY);
         });
     }
 
     @Test
     void shouldThrowExceptionWhenAuthorIsNullInConstructor() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Book("Title", null, 2000, 100, 10.0, "9786171234567", "Poetry");
+            new Book("Title", null, 2000, 100, 10.0, "9786171234567", Genre.POETRY);
         });
     }
 
     @Test
     void shouldThrowExceptionWhenYearOutOfRangeInConstructor() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Book("Title", "Author", 3000, 100, 10.0, "9786171234567", "Poetry");
+            new Book("Title", "Author", 3000, 100, 10.0, "9786171234567", Genre.POETRY);
         });
     }
 
     @Test
     void shouldThrowExceptionWhenIsbnInvalidInConstructor() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Book("Title", "Author", 2000, 100, 10.0, "12345", "Poetry");
+            new Book("Title", "Author", 2000, 100, 10.0, "12345", Genre.POETRY);
         });
     }
 
@@ -86,7 +89,7 @@ public class BookTest  {
     @Test
     void shouldThrowExceptionWhenGenreIsEmptyInSetter() {
         assertThrows(IllegalArgumentException.class, () -> {
-            book.setGenre("");
+            book.setGenre(null);
         });
     }
 
@@ -106,5 +109,53 @@ public class BookTest  {
         book.setTitle("  Clean Code  ");
         assertEquals("9780132350884", book.getIsbn());
         assertEquals("Clean Code", book.getTitle());
+    }
+
+        // ---------- Конструктор копіювання ----------
+
+    @Test
+    void shouldCreateEqualButSeparateObjectWhenCopying() {
+        Book copy = new Book(book);
+        assertEquals(book, copy);
+        assertNotSame(book, copy);
+    }
+
+    @Test
+    void shouldNotChangeOriginalWhenCopyIsModified() {
+        Book copy = new Book(book);
+        copy.setPrice(500.0);
+        assertEquals(150.0, book.getPrice(), 0.0001);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCopyingNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Book((Book) null);
+        });
+    }
+
+        // ---------- Статичний лічильник ----------
+
+    @Test
+    void shouldIncreaseCounterWhenBookIsCreated() {
+        int before = Book.getCount();
+        new Book("Title", "Author", 2000, 100, 10.0, "9786171234567", Genre.NOVEL);
+        assertEquals(before + 1, Book.getCount());
+    }
+
+    @Test
+    void shouldIncreaseCounterWhenBookIsCopied() {
+        int before = Book.getCount();
+        new Book(book);
+        assertEquals(before + 1, Book.getCount());
+    }
+
+    @Test
+    void shouldNotIncreaseCounterWhenConstructorThrowsException() {
+        int before = Book.getCount();
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Book("", "Author", 2000, 100, 10.0, "9786171234567", Genre.NOVEL);
+        });
+        assertEquals(before, Book.getCount());
     }
 }

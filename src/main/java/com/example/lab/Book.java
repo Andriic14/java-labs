@@ -1,4 +1,4 @@
-package com.example.lab4;
+package com.example.lab;
 import java.util.Objects;
 /**
  * Книга: назва, автор, рік видання, кількість сторінок, ціна, ISBN і жанр.
@@ -13,6 +13,8 @@ public class Book {
     public static final int MIN_PAGES = 1;
     /** Максимальна кількість сторінок. */
     public static final int MAX_PAGES = 10000;
+    /** Кількість створених об'єктів Book (спільна для всього класу). */
+    private static int count = 0;
 
     private String title;
     private String author;
@@ -20,7 +22,7 @@ public class Book {
     private int pages;
     private double price;
     private String isbn;
-    private String genre;
+    private Genre genre;
 
     /**
      * Створює книгу із заданими параметрами.
@@ -34,7 +36,7 @@ public class Book {
      * @param genre жанр
      * @throws IllegalArgumentException якщо хоча б один параметр некоректний
      */
-    public Book(String title, String author, int year, int pages, double price, String isbn, String genre){
+    public Book(String title, String author, int year, int pages, double price, String isbn, Genre genre){
         this.title = validateTitle(title);
         this.author = validateAuthor(author);
         this.year = validateYear(year);
@@ -42,6 +44,39 @@ public class Book {
         this.price = validatePrice(price);
         this.isbn = validateIsbn(isbn);
         this.genre = validateGenre(genre);
+        count++;
+    }
+
+    /**
+     * Конструктор копіювання: створює нову книгу з такими самими значеннями полів.
+     * Усі поля є незмінними типами (String, числа, enum), тому поверхневого
+     * копіювання достатньо: зміна копії не впливає на оригінал.
+     *
+     * @param other книга, яку копіюють
+     * @throws IllegalArgumentException якщо other дорівнює null
+     */
+    public Book(Book other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Книга для копіювання не може бути null");
+        }
+        this.title = other.title;
+        this.author = other.author;
+        this.year = other.year;
+        this.pages = other.pages;
+        this.price = other.price;
+        this.isbn = other.isbn;
+        this.genre = other.genre;
+        count++;
+    }
+
+    /**
+     * Повертає кількість об'єктів Book, створених за час роботи програми
+     * (враховуються і копії, створені конструктором копіювання).
+     *
+     * @return кількість створених книг
+     */
+    public static int getCount() {
+        return count;
     }
 
     /** @return назва книги */
@@ -124,15 +159,15 @@ public class Book {
     }
 
     /** @return жанр книги */
-    public String getGenre() {
+    public Genre getGenre() {
         return genre;
     }
 
     /** 
      * @param genre новий жанр
-     * @throws IllegalArgumentException якщо жанр null або порожній
+     * @throws IllegalArgumentException якщо жанр null
      */
-    public void setGenre(String genre) {
+    public void setGenre(Genre genre) {
         this.genre = validateGenre(genre);
     }
 
@@ -177,11 +212,14 @@ public class Book {
      * Перевіряє жанр.
      * 
      * @param genre жанр
-     * @return коректний жанр без пробілів по краях
-     * @throws IllegalArgumentException якщо жанр null або порожній
+     * @return той самий жанр, якщо він коректний
+     * @throws IllegalArgumentException якщо жанр null
      */
-    public static String validateGenre(String genre) {
-        return validateText(genre, "Жанр");
+    public static Genre validateGenre(Genre genre) {
+        if (genre == null) {
+            throw new IllegalArgumentException("Жанр не може бути null");
+        }
+        return genre;
     }
 
     /** 
